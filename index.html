@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AR Joker Juggling</title>
+    <!-- โหลด A-Frame และ AR.js -->
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <script>
+      // คอมโพเนนต์สำหรับกดแล้วเพิ่มความเร็วลูกบอล
+      AFRAME.registerComponent('speed-up', {
+        init: function () {
+          this.el.addEventListener('click', function () {
+            var ballGroup = document.querySelector('#ball-group');
+            var currentAnim = ballGroup.getAttribute('animation');
+            
+            // ตรวจสอบว่าความเร็วยังสามารถลดเวลาลงได้อีก (ยิ่งเวลาน้อย ยิ่งเร็ว)
+            if (currentAnim && currentAnim.dur > 400) {
+              // ลดระยะเวลาลง 400ms ต่อการคลิก 1 ครั้ง เพื่อให้ลูกบอลหมุนเร็วขึ้น
+              ballGroup.setAttribute('animation', 'dur', currentAnim.dur - 400);
+            }
+          });
+        }
+      });
+    </script>
+  </head>
+  <body style="margin: 0; overflow: hidden;">
+    <!-- สร้าง Scene สำหรับ AR และเปิดใช้งานการคลิก -->
+    <a-scene embedded arjs cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+      
+      <!-- กำหนด Hiro Marker -->
+      <a-marker preset="hiro">
+        
+        <!-- ตัวตลก / โจ๊กเกอร์ (ใส่ class clickable และ speed-up เพื่อให้กดได้) -->
+        <a-entity class="clickable" speed-up position="0 0 0">
+          
+          <!-- หัวตัวตลก -->
+          <a-sphere position="0 0.5 0" radius="0.5" color="#FFDAB9"></a-sphere>
+          <!-- จมูกแดง -->
+          <a-sphere position="0 0.5 0.45" radius="0.12" color="red"></a-sphere>
+          <!-- หมวกทรงกรวยสีม่วง -->
+          <a-cone position="0 1.1 0" radius-bottom="0.4" radius-top="0" height="0.8" color="purple"></a-cone>
+          
+          <!-- กลุ่มลูกบอลโยนสลับ (Juggling) -->
+          <!-- ใช้แอนิเมชันหมุนแกน Z เพื่อจำลองการโยนลูกบอลวนไปมา -->
+          <a-entity id="ball-group" position="0 0.3 0.6" animation="property: rotation; to: 0 0 -360; loop: true; dur: 2500; easing: linear">
+            
+            <!-- ลูกบอลที่ 1 -->
+            <a-sphere position="0.6 0 0" radius="0.08" color="red"></a-sphere>
+            
+            <!-- ลูกบอลที่ 2 -->
+            <a-sphere position="-0.3 0.519 0" radius="0.08" color="blue"></a-sphere>
+            
+            <!-- ลูกบอลที่ 3 -->
+            <a-sphere position="-0.3 -0.519 0" radius="0.08" color="yellow"></a-sphere>
+            
+          </a-entity>
+          
+        </a-entity>
+      </a-marker>
+
+      <!-- กล้อง -->
+      <a-entity camera></a-entity>
+    </a-scene>
+  </body>
+</html>
